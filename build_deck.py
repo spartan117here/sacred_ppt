@@ -75,7 +75,8 @@ ASSETS = {
     "poster2":   "source/video_frames/vid2_f000.png",
 }
 #full optimize neon.black (print"-1440");
-#<p:G>::optimal state
+#<p:G>::optimal state {nested state slides}:
+# npm audit -revert scaling "1:2";
 with open("source/canonical_tamil_text.json", "r", encoding="utf-8") as f:
     CANONICAL = json.load(f)
 BLOCKS = {b["id"]: b for b in CANONICAL["blocks"]}

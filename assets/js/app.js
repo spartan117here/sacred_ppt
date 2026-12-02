@@ -246,7 +246,10 @@
       floatTween: null,
       orbitTweens: [],
       twinkleTween: null,
-      ringTweens: []
+      ringTweens: [],
+      slideEl: null,
+      beatEl: null,
+      isPlaying: false
     };
     productCtrlList.push(ctrl);
 
@@ -636,26 +639,36 @@
     });
   }
 
+  let logoBtnFs = null;
+  let lastLogoShown = false;
+  let pendingLogoAck = false;
   function syncLogoAndFullscreen(slideNum, instant) {
-    const btnFs = document.getElementById("btnFullscreen");
-    if (!btnFs) return;
+    if (!logoBtnFs) logoBtnFs = document.getElementById("btnFullscreen");
+    if (!logoBtnFs) return;
     const showCorner = hasStarted && slideNum >= 2 && slideNum <= 9;
     const dur = (instant || prefersReducedMotion) ? 0 : 0.48;
     if (showCorner) {
-      cornerLogoMount.classList.add("is-visible");
-      cornerLogo.setActive(true);
-      gsap.to(cornerLogoMount, { opacity: 1, duration: dur, ease: "silk", overwrite: "auto" });
-      gsap.to(btnFs, { x: -(cornerGeom.lw + 14), y: Math.round((cornerGeom.lh - 40) / 2), duration: dur, ease: "silk", overwrite: "auto" });
+      if (!lastLogoShown) {
+        lastLogoShown = true;
+        cornerLogoMount.classList.add("is-visible");
+        cornerLogo.setActive(true);
+        gsap.to(cornerLogoMount, { opacity: 1, duration: dur, ease: "silk", overwrite: "auto" });
+        gsap.to(logoBtnFs, { x: -(cornerGeom.lw + 14), y: Math.round((cornerGeom.lh - 40) / 2), duration: dur, ease: "silk", overwrite: "auto" });
+      }
       if (lastLogoSlide !== slideNum) {
         lastLogoSlide = slideNum;
-        cornerLogo.acknowledgePulse();
+        if (!instant && !prefersReducedMotion) pendingLogoAck = true;
       }
     } else {
       lastLogoSlide = slideNum;
-      cornerLogoMount.classList.remove("is-visible");
-      cornerLogo.setActive(false);
-      gsap.to(cornerLogoMount, { opacity: 0, duration: (instant || prefersReducedMotion) ? 0 : 0.24, overwrite: "auto" });
-      gsap.to(btnFs, { x: 0, y: 0, duration: dur, ease: "silk", overwrite: "auto" });
+      pendingLogoAck = false;
+      if (lastLogoShown || instant) {
+        lastLogoShown = false;
+        cornerLogoMount.classList.remove("is-visible");
+        cornerLogo.setActive(false);
+        gsap.to(cornerLogoMount, { opacity: 0, duration: (instant || prefersReducedMotion) ? 0 : 0.24, overwrite: "auto" });
+        gsap.to(logoBtnFs, { x: 0, y: 0, duration: dur, ease: "silk", overwrite: "auto" });
+      }
     }
   }
 
@@ -856,13 +869,17 @@
 
   function syncAmbientSlideLoops(slideNum, beatIdx, isVid, forcePause = false) {
     // Pause product & backdrop GPU animations unless resting cleanly on that active slide/beat
-    const isTransitioningNow = !!(activeTl && activeTl.isActive());
+    const isTransitioningNow = !!activeTl;
     const allowMotion = !isVid && !forcePause && !isTransitioningNow;
+    const activeSlideEl = slideEls[slideNum - 1];
     productCtrlList.forEach((ctrl) => {
-      const parentSlide = ctrl.wrap.closest(".slide");
-      const parentBeat = ctrl.wrap.closest(".beat");
-      const onThisSlide = allowMotion && parentSlide === slideEls[slideNum - 1] && (!parentBeat || parentBeat.classList.contains("is-active"));
-      if (ctrl.kbTween) {
+      if (!ctrl.slideEl) {
+        ctrl.slideEl = ctrl.wrap.closest(".slide");
+        ctrl.beatEl = ctrl.wrap.closest(".beat");
+      }
+      const onThisSlide = allowMotion && ctrl.slideEl === activeSlideEl && (!ctrl.beatEl || ctrl.beatEl.classList.contains("is-active"));
+      if (ctrl.kbTween && ctrl.isPlaying !== onThisSlide) {
+        ctrl.isPlaying = onThisSlide;
         if (onThisSlide) {
           ctrl.ringTweens.forEach((t) => t.play());
           ctrl.kbTween.play();
@@ -1291,13 +1308,13 @@
       });
     }
     const c = getContainerEls(sEl);
-    gsap.set(c.items, { opacity: 1, y: 0, clearProps: "clipPath,transform" });
-    gsap.set(c.wraps, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, clearProps: "transform" });
-    gsap.set(c.masks, { opacity: 1, x: 0, rotation: 0, scale: 1, clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
-    gsap.set(c.sweeps, { opacity: 0, xPercent: 125 });
+    if (c.items.length) gsap.set(c.items, { opacity: 1, y: 0, clearProps: "clipPath,transform" });
+    if (c.wraps.length) gsap.set(c.wraps, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, clearProps: "transform" });
+    if (c.masks.length) gsap.set(c.masks, { opacity: 1, x: 0, rotation: 0, scale: 1, clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
+    if (c.sweeps.length) gsap.set(c.sweeps, { opacity: 0, xPercent: 125 });
     c.tocNums.forEach((n) => { if (n.dataset.origNum) n.textContent = n.dataset.origNum; });
     c.nums.forEach((n) => { n.textContent = n.dataset.target; });
-    gsap.set(c.drawLines, { scaleX: 1, opacity: 1 });
+    if (c.drawLines.length) gsap.set(c.drawLines, { scaleX: 1, opacity: 1 });
     if (c.splitChars.length) gsap.set(c.splitChars, { opacity: 1, y: 0, clearProps: "transform" });
     clearTransitionOverlays();
     if (sEl === slideEls[9] && inEndCard) {
@@ -1326,6 +1343,14 @@
   }
 
   function completeOrDrainQueue() {
+    const nextQ = queuedAction;
+    queuedAction = null;
+    if (nextQ) {
+      if (nextQ.type === "next") nextAction();
+      else if (nextQ.type === "prev") prevAction();
+      else if (nextQ.type === "jump") jumpToSlide(nextQ.slide, nextQ.beat);
+      return;
+    }
     if (window.__GLBG__) {
       window.__GLBG__.setTransitionMode(false);
       window.__GLBG__.applyPendingQualityStep();
@@ -1333,12 +1358,10 @@
     const isVid = currentSlide === 1 || (currentSlide === 10 && !inEndCard);
     setDustPaused(isVid || (window.__QUALITY_TIER__ || 3) <= 1);
     syncAmbientSlideLoops(currentSlide, currentBeat, isVid, false);
-    const nextQ = queuedAction;
-    queuedAction = null;
-    if (!nextQ) return;
-    if (nextQ.type === "next") nextAction();
-    else if (nextQ.type === "prev") prevAction();
-    else if (nextQ.type === "jump") jumpToSlide(nextQ.slide, nextQ.beat);
+    if (pendingLogoAck && !isVid && currentSlide >= 2 && currentSlide <= 9) {
+      pendingLogoAck = false;
+      cornerLogo.acknowledgePulse();
+    }
   }
 
   function runSlideTransition(fromNum, toNum, beatIdx, dir) {
@@ -1873,9 +1896,13 @@
       // §6D.5 Full invisible dry-run of transition timelines & slides (0.005 opacity above Slide 1)
       // so Chromium RasterDecoderImpl, SplitText/ScrambleText glyphs, cornerLogo 3D slices, and circular photo masks are 100% warm before Slide 2!
       return new Promise((resolve) => {
-        if (currentSlide !== 1 || activeTl) {
-          prewarmFinished = true;
-          resolve();
+        if (prefersReducedMotion || currentSlide !== 1 || activeTl) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              prewarmFinished = true;
+              resolve();
+            });
+          });
           return;
         }
         const trLayer = document.getElementById("transitionLayer");
@@ -1990,10 +2017,16 @@
                     gsap.set(endLogo.kalaStage.querySelector(".psm-kala-spinner"), { rotationY: 0 });
                   }
                 }
-                gsap.set(allNodes, { opacity: 1, y: 0, scale: 1, clearProps: "transform" });
-                gsap.set(allMasks, { clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
+                const activeSlideEl = slideEls[currentSlide - 1];
+                const safeNodes = allNodes.filter((n) => !activeSlideEl || !activeSlideEl.contains(n));
+                const safeMasks = allMasks.filter((m) => !activeSlideEl || !activeSlideEl.contains(m));
+                if (safeNodes.length) gsap.set(safeNodes, { opacity: 1, y: 0, scale: 1, clearProps: "transform" });
+                if (safeMasks.length) gsap.set(safeMasks, { clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
                 slidesList.forEach((s) => {
-                  if (s) gsap.set(getContainerEls(s).sweeps, { opacity: 0, xPercent: -115 });
+                  if (s && s !== activeSlideEl) {
+                    const sw = getContainerEls(s).sweeps;
+                    if (sw.length) gsap.set(sw, { opacity: 0, xPercent: -115 });
+                  }
                 });
                 cb();
               }, durationMs);
@@ -2024,6 +2057,8 @@
         gsap.set(cornerLogo.kalaStage.querySelector(".psm-kala-spinner"), { rotationY: 45 });
         gsap.set(splitChars, { y: 1 });
         gsap.set(overlays, { opacity: 0.005, scale: 1 });
+        gsap.set("#trWipeVeil", { scaleX: 0.65 });
+        gsap.set("#trWipeEdge", { x: Math.round(vpCache.w * 0.65) });
 
         warmBatch(slideEls.slice(1, 5), false, 160, () => {
           warmBatch(slideEls.slice(5, 9), true, 160, () => {
@@ -2263,6 +2298,6 @@
         webglStats: gls
       };
     },
-    state: () => ({ currentSlide, currentBeat, inEndCard, hasStarted, slideCount: slideEls.length, isTransitioning: !!(activeTl && activeTl.isActive()) })
+    state: () => ({ currentSlide, currentBeat, inEndCard, hasStarted, slideCount: slideEls.length, isTransitioning: Boolean(activeTl || queuedAction) })
   };
 })();

@@ -1196,6 +1196,7 @@ body.quality-tier-1 .film-vignette {
   background: linear-gradient(90deg, rgba(20, 9, 18, 0.96) 0%, rgba(42, 17, 37, 0.94) 85%, rgba(42, 17, 37, 0) 100%);
   transform-origin: left center;
   opacity: 0;
+  will-change: transform, opacity;
 }
 .tr-wipe-edge {
   position: absolute;
@@ -1203,6 +1204,7 @@ body.quality-tier-1 .film-vignette {
   width: 4px;
   background: linear-gradient(180deg, transparent, var(--gold), #fff2cc, var(--gold), transparent);
   opacity: 0;
+  will-change: transform, opacity;
 }
 .tr-diag-sweep {
   position: absolute;
