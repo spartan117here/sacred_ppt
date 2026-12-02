@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ஆன்மீக மாலைகள் — விற்பனையாளர் பயிற்சி கையேடு | Pothys Swarna Mahal</title>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <!-- Hidden SVG Defs for Bead Iris & MorphSVG Liquid Ink Clip -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <clipPath id="beadIrisClip" clipPathUnits="objectBoundingBox"></clipPath>
+      <clipPath id="inkMorphClip" clipPathUnits="objectBoundingBox">
+        <path id="inkMorphPath" d="M 0,0 L 0.01,0 C 0.01,0.3 0.01,0.7 0.01,1 L 0,1 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <main id="stage">
+    <!-- WebGL Contextual Morphing Shader Canvas (OGL) -->
+    <canvas id="glBg" aria-hidden="true"></canvas>
+
+    <!-- Fallback / Ambient Diya Glow + Cursor Spotlight -->
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="diya-blob diya-blob--a"></div>
+      <div class="diya-blob diya-blob--b"></div>
+      <div id="cursorSpotlight" class="cursor-spotlight"></div>
+    </div>
+
+    <!-- Subtle <= 4% Vignette -->
+    <div class="film-vignette" aria-hidden="true"></div>
+
+    <!-- Contextual Subtle Motifs (<= 6% opacity) -->
+    <div class="motif-layer" aria-hidden="true">
+      <svg id="motif-lotus" class="motif-svg active" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#D4AF5F" fill="none" stroke-width="1">
+          <circle cx="600" cy="400" r="260" />
+          <circle cx="600" cy="400" r="340" stroke-dasharray="6 10" />
+          <path d="M600,120 C670,260 670,540 600,680 C530,540 530,260 600,120 Z" />
+          <path d="M320,400 C460,330 740,330 880,400 C740,470 460,470 320,400 Z" />
+          <path d="M402,202 C530,275 670,525 798,598 C670,525 530,275 402,202 Z" />
+          <path d="M798,202 C670,275 530,525 402,598 C530,525 670,275 798,202 Z" />
+        </g>
+      </svg>
+
+      <svg id="motif-ledger" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+        <g stroke="#D4AF5F" fill="none" stroke-width="1">
+          <line x1="600" y1="0" x2="600" y2="800" />
+          <line x1="80" y1="180" x2="1120" y2="180" stroke-dasharray="4 8" />
+          <line x1="80" y1="620" x2="1120" y2="620" stroke-dasharray="4 8" />
+          <circle cx="600" cy="400" r="190" />
+        </g>
+      </svg>
+
+      <svg id="motif-bokeh" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g fill="#D4AF5F">
+          <circle class="parallax-orb" data-depth="1.2" cx="180" cy="180" r="95" opacity="0.35" />
+          <circle class="parallax-orb" data-depth="0.7" cx="980" cy="210" r="130" opacity="0.28" />
+          <circle class="parallax-orb" data-depth="1.5" cx="820" cy="640" r="110" opacity="0.3" />
+          <circle class="parallax-orb" data-depth="0.9" cx="290" cy="620" r="75" opacity="0.25" />
+        </g>
+      </svg>
+
+      <svg id="motif-beads" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#D4AF5F" fill="rgba(212,175,95,0.05)" stroke-width="1.5">
+          <circle class="float-bead" data-repel="18" cx="190" cy="210" r="42" />
+          <circle class="float-bead" data-repel="24" cx="305" cy="240" r="49" />
+          <circle class="float-bead" data-repel="30" cx="430" cy="195" r="56" />
+          <circle class="float-bead" data-repel="26" cx="975" cy="575" r="70" />
+          <circle class="float-bead" data-repel="20" cx="835" cy="605" r="61" />
+        </g>
+      </svg>
+
+      <svg id="motif-ruler" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+        <g stroke="#D4AF5F" stroke-width="1.3" fill="none">
+          <line class="ruler-tick" x1="36" y1="70" x2="36" y2="730" />
+          <line class="ruler-tick" x1="36" y1="120" x2="64" y2="120" />
+          <line class="ruler-tick" x1="36" y1="200" x2="54" y2="200" />
+          <line class="ruler-tick" x1="36" y1="280" x2="64" y2="280" />
+          <line class="ruler-tick" x1="36" y1="360" x2="54" y2="360" />
+          <line class="ruler-tick" x1="36" y1="440" x2="64" y2="440" />
+          <line class="ruler-tick" x1="36" y1="520" x2="54" y2="520" />
+          <line class="ruler-tick" x1="36" y1="600" x2="64" y2="600" />
+          <line class="ruler-tick" x1="120" y1="762" x2="1080" y2="762" />
+          <line class="ruler-tick" x1="200" y1="740" x2="200" y2="762" />
+          <line class="ruler-tick" x1="400" y1="748" x2="400" y2="762" />
+          <line class="ruler-tick" x1="600" y1="740" x2="600" y2="762" />
+          <line class="ruler-tick" x1="800" y1="748" x2="800" y2="762" />
+          <line class="ruler-tick" x1="1000" y1="740" x2="1000" y2="762" />
+        </g>
+      </svg>
+
+      <svg id="motif-wood" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+        <g stroke="#D4915A" fill="none" stroke-width="1.1">
+          <path d="M0,120 Q400,80 1200,150" />
+          <path d="M0,260 Q500,310 1200,230" />
+          <path d="M0,440 Q650,380 1200,470" />
+          <path d="M0,640 Q420,690 1200,610" />
+        </g>
+      </svg>
+
+      <svg id="motif-tulasi" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#7EE2B1" fill="none" stroke-width="1.2">
+          <path d="M980,140 C1050,170 1090,260 1040,340 C990,290 950,210 980,140 Z" />
+          <path d="M1040,340 L980,140" />
+          <path d="M160,520 C230,540 270,620 220,700 C170,650 130,580 160,520 Z" />
+          <path d="M220,700 L160,520" />
+        </g>
+      </svg>
+
+      <svg id="motif-crystal" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#B8D4FF" fill="none" stroke-width="1">
+          <polygon points="950,110 1120,240 1020,440 840,300" />
+          <line x1="950" y1="110" x2="1020" y2="440" />
+          <line x1="840" y1="300" x2="1120" y2="240" />
+          <polygon points="150,510 290,560 240,710 95,640" />
+        </g>
+      </svg>
+
+      <svg id="motif-mist" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="none">
+        <g stroke="#E5A85C" fill="none" stroke-width="1.2">
+          <path d="M0,560 L260,410 L480,530 L780,360 L1200,540" />
+          <path d="M0,640 Q320,580 640,650 T1200,620" />
+        </g>
+      </svg>
+
+      <svg id="motif-ripple" class="motif-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <g stroke="#6ED6DF" fill="none" stroke-width="1.2">
+          <circle cx="600" cy="400" r="140" />
+          <circle cx="600" cy="400" r="240" />
+          <circle cx="600" cy="400" r="350" />
+          <circle cx="600" cy="400" r="470" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Gold Dust Particle Canvas -->
+    <canvas id="dustCanvas" aria-hidden="true"></canvas>
+
+    <!-- DrawSVG Hairline Gold Inset Frame -->
+    <div id="insetFrame" class="inset-frame" aria-hidden="true">
+      <svg class="frame-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+        <rect class="frame-draw" x="14" y="14" width="1892" height="1052" fill="none" stroke="rgba(212,175,95,0.34)" stroke-width="1.4" />
+        <path class="frame-draw" d="M 14 42 L 14 14 L 42 14" fill="none" stroke="rgba(212,175,95,0.8)" stroke-width="2.2" />
+        <path class="frame-draw" d="M 1878 14 L 1906 14 L 1906 42" fill="none" stroke="rgba(212,175,95,0.8)" stroke-width="2.2" />
+        <path class="frame-draw" d="M 14 1038 L 14 1066 L 42 1066" fill="none" stroke="rgba(212,175,95,0.8)" stroke-width="2.2" />
+        <path class="frame-draw" d="M 1878 1066 L 1906 1066 L 1906 1038" fill="none" stroke="rgba(212,175,95,0.8)" stroke-width="2.2" />
+      </svg>
+    </div>
+
+    <!-- 10 Numbered Slides Root -->
+    <div id="slidesRoot"></div>
+
+    <!-- Choreographed Transition Overlays (§6B) -->
+    <div id="transitionLayer" aria-hidden="true">
+      <div id="trGlint" class="tr-glint"></div>
+      <div id="trGlintBar" class="tr-glint-bar"></div>
+      <div id="trBloom" class="tr-bloom"></div>
+      <div id="trLensFlare" class="tr-lens-flare"></div>
+
+      <div id="trDoorStage" class="tr-door-stage">
+        <div id="trCurtainL" class="tr-curtain tr-curtain--l"></div>
+        <div id="trCurtainR" class="tr-curtain tr-curtain--r"></div>
+      </div>
+
+      <div id="trWipeVeil" class="tr-wipe-veil"></div>
+      <div id="trWipeEdge" class="tr-wipe-edge"></div>
+      <div id="trDiagSweep" class="tr-diag-sweep"></div>
+      <div id="trBeadOrbs" class="tr-bead-orbs"></div>
+      <div id="trBlinds" class="tr-blinds"></div>
+      <div id="trFacetGlint" class="tr-facet-glint"></div>
+      <div id="trRainbowSweep" class="tr-rainbow-sweep"></div>
+
+      <div id="trRippleRings" class="tr-ripple-rings">
+        <span class="r-ring"></span><span class="r-ring"></span><span class="r-ring"></span>
+      </div>
+
+      <svg id="trMotionSvg" class="tr-motion-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+        <path id="leafPath1" d="M -60 980 Q 480 640 980 510 T 1990 120" fill="none" />
+        <path id="leafPath2" d="M -80 820 Q 520 790 1040 420 T 1960 280" fill="none" />
+        <path id="leafPath3" d="M 120 1120 Q 680 540 1220 390 T 1880 -40" fill="none" />
+        <g id="leafGroup" opacity="0">
+          <path id="leafOrb1" d="M0,-8 C5,-4 7,4 0,10 C-7,4 -5,-4 0,-8 Z" fill="#D4AF5F" opacity="0.72" />
+          <path id="leafOrb2" d="M0,-7 C4,-3 6,3 0,8 C-6,3 -4,-3 0,-7 Z" fill="#7EE2B1" opacity="0.65" />
+          <circle id="leafOrb3" r="5" fill="#E5A85C" opacity="0.75" />
+        </g>
+      </svg>
+
+      <svg id="trSparkles" class="tr-sparkles" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+        <path class="sparkle" d="M 480 280 L 486 300 L 506 306 L 486 312 L 480 332 L 474 312 L 454 306 L 474 300 Z" fill="#DDF0FF" />
+        <path class="sparkle" d="M 980 420 L 988 446 L 1014 454 L 988 462 L 980 488 L 972 462 L 946 454 L 972 446 Z" fill="#FFE6B8" />
+        <path class="sparkle" d="M 1420 260 L 1426 280 L 1446 286 L 1426 292 L 1420 312 L 1414 292 L 1394 286 L 1414 280 Z" fill="#FFFFFF" />
+      </svg>
+    </div>
+  </main>
+
+  <!-- Persistent Corner PSM Logo (Slides 2..9 only, top-right) -->
+  <div id="cornerLogoMount" aria-hidden="false"></div>
+
+  <!-- Only Two Persistent Navigation/Screen UI Controls (§3) -->
+  <button id="btnFullscreen" aria-label="Toggle Fullscreen" title="Fullscreen (F)">
+    <svg id="fsIconExpand" viewBox="0 0 24 24">
+      <polyline points="15 3 21 3 21 9"></polyline>
+      <polyline points="9 21 3 21 3 15"></polyline>
+      <line x1="21" y1="3" x2="14" y2="10"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+    <svg id="fsIconCompress" viewBox="0 0 24 24" style="display:none">
+      <polyline points="4 14 10 14 10 20"></polyline>
+      <polyline points="20 10 14 10 14 4"></polyline>
+      <line x1="14" y1="10" x2="21" y2="3"></line>
+      <line x1="3" y1="21" x2="10" y2="14"></line>
+    </svg>
+  </button>
+
+  <nav id="slideNumbers" aria-label="Slide navigation">
+    <div id="numUnderline" aria-hidden="true"></div>
+  </nav>
+
+  <!-- Minimal Start Gate (when audio autoplay is blocked; animated formation logo) -->
+  <div id="startGate" class="is-hidden" role="button" tabindex="0" aria-label="Click to begin presentation">
+    <canvas id="gateLogoCanvas" class="formation-canvas" aria-hidden="true"></canvas>
+    <div id="gateLogoMount" class="hero-logo-mount"></div>
+    <div id="gatePrompt" class="gate-prompt">Click to begin</div>
+  </div>
+
+  <!-- Local Offline Vendor Scripts -->
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/CustomBounce.min.js"></script>
+  <script src="vendor/DrawSVGPlugin.min.js"></script>
+  <script src="vendor/MorphSVGPlugin.min.js"></script>
+  <script src="vendor/MotionPathPlugin.min.js"></script>
+  <script src="vendor/Flip.min.js"></script>
+  <script src="vendor/Observer.min.js"></script>
+  <script src="vendor/ScrambleTextPlugin.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="vendor/ogl.min.js"></script>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/logo-data.js"></script>
+  <script src="assets/js/gl-bg.js"></script>
+  <script src="assets/js/psm-logo.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
