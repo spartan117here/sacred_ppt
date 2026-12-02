@@ -1312,7 +1312,12 @@
       v.pause();
       if (deferSeek) {
         setTimeout(() => {
-          try { if (v.paused && v.currentTime !== 0) v.currentTime = 0; } catch (_) {}
+          try {
+            if (!isVideoSlideActive(v)) {
+              if (!v.paused) v.pause();
+              if (v.currentTime !== 0) v.currentTime = 0;
+            }
+          } catch (_) {}
         }, 280);
       } else {
         v.currentTime = 0;
@@ -1708,15 +1713,24 @@
     }
   }
 
+  function isVideoSlideActive(v) {
+    if (v === vid1) return currentSlide === 1;
+    if (v === vid2) return currentSlide === 10 && !inEndCard;
+    return false;
+  }
+
   function playVideoWithAudio(v) {
+    if (!isVideoSlideActive(v) || queuedAction) return;
     v.muted = false;
     v.volume = 1.0;
     v.currentTime = 0;
     const p = v.play();
     if (p && p.catch) {
-      p.catch(() => {
+      p.catch((err) => {
+        if ((err && err.name === "AbortError") || !isVideoSlideActive(v) || queuedAction) return;
         v.muted = true;
-        v.play().catch(() => {});
+        const p2 = v.play();
+        if (p2 && p2.catch) p2.catch(() => {});
       });
     }
   }
