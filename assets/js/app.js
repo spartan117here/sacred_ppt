@@ -1201,7 +1201,7 @@
         tl.fromTo(
           mask,
           { clipPath: "circle(0% at 50% 50%)" },
-          { clipPath: "circle(54% at 50% 50%)", duration: 0.88, ease: "glide" },
+          { clipPath: "circle(50% at 50% 50%)", duration: 0.88, ease: "glide" },
           startAt
         );
         tl.fromTo(
@@ -1293,7 +1293,7 @@
     const c = getContainerEls(sEl);
     gsap.set(c.items, { opacity: 1, y: 0, clearProps: "clipPath,transform" });
     gsap.set(c.wraps, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, clearProps: "transform" });
-    gsap.set(c.masks, { opacity: 1, x: 0, rotation: 0, scale: 1, clipPath: "circle(54% at 50% 50%)", clearProps: "transform" });
+    gsap.set(c.masks, { opacity: 1, x: 0, rotation: 0, scale: 1, clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
     gsap.set(c.sweeps, { opacity: 0, xPercent: 125 });
     c.tocNums.forEach((n) => { if (n.dataset.origNum) n.textContent = n.dataset.origNum; });
     c.nums.forEach((n) => { n.textContent = n.dataset.target; });
@@ -1942,7 +1942,7 @@
             slideEls[9].querySelectorAll(".end-rule, .end-title").forEach((n) => allNodes.push(n));
           }
           gsap.set(allNodes, { y: 1, scale: 1.005 });
-          gsap.set(allMasks, { clipPath: "circle(54% at 50% 50%)", scale: 1.005 });
+          gsap.set(allMasks, { clipPath: "circle(50% at 50% 50%)", scale: 1.005 });
           slidesList.forEach((s) => {
             if (!s) return;
             gsap.set(getContainerEls(s).sweeps, { xPercent: 10, opacity: 0.85 });
@@ -1977,7 +1977,7 @@
                   }
                 }
                 gsap.set(allNodes, { opacity: 1, y: 0, scale: 1, clearProps: "transform" });
-                gsap.set(allMasks, { clipPath: "circle(54% at 50% 50%)", clearProps: "transform" });
+                gsap.set(allMasks, { clipPath: "circle(50% at 50% 50%)", clearProps: "transform" });
                 slidesList.forEach((s) => {
                   if (s) gsap.set(getContainerEls(s).sweeps, { opacity: 0, xPercent: -115 });
                 });
