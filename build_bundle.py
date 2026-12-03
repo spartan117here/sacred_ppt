@@ -61,7 +61,7 @@ def stage_assets():
         "ogl.min.js",
     ]
     for vf in vendor_files:
-        shutil.copy2(os.path.join(ROOT, "vendor", vf), os.path.join(APP, "js", "vendor", vf))
+        shutil.copy2(os.path.join(ROOT, "vendor", vf), os.path.join(APP, "js", "vendor", vf.lower()))
 
     # 4. Resize mala photos to 600x600 (390px max display * 1.5 = 585px); hero backdrop 1408x768; poster1 from sacred video final frame 0
     mala_map = {
